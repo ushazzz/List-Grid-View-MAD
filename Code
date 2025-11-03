@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Grid and List View Demo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: GridListViewScreen(),
+    );
+  }
+}
+
+class GridListViewScreen extends StatefulWidget {
+  @override
+  _GridListViewScreenState createState() => _GridListViewScreenState();
+}
+
+class _GridListViewScreenState extends State<GridListViewScreen> {
+  bool showGrid = true;
+
+  final List<String> items = List.generate(20, (index) => 'Item ${index + 1}');
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(showGrid ? 'Grid View' : 'List View'),
+        actions: [
+          IconButton(
+            icon: Icon(showGrid ? Icons.list : Icons.grid_view),
+            onPressed: () {
+              setState(() {
+                showGrid = !showGrid;
+              });
+            },
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: showGrid ? buildGridView() : buildListView(),
+      ),
+    );
+  }
+
+  /// Build a GridView
+  Widget buildGridView() {
+    return GridView.builder(
+      itemCount: items.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, // number of columns
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.2,
+      ),
+      itemBuilder: (context, index) {
+        return Card(
+          color: Colors.blue.shade100,
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Center(
+            child: Text(
+              items[index],
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.blueAccent,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Build a ListView
+  Widget buildListView() {
+    return ListView.separated(
+      itemCount: items.length,
+      separatorBuilder: (context, index) => const Divider(),
+      itemBuilder: (context, index) {
+        return ListTile(
+          leading: CircleAvatar(
+            backgroundColor: Colors.blueAccent,
+            child: Text(
+              '${index + 1}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+          title: Text(
+            items[index],
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+          ),
+          subtitle: const Text('This is a list item'),
+          trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          onTap: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${items[index]} tapped')),
+            );
+          },
+        );
+      },
+    );
+  }
+}
